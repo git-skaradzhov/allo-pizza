@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Rules\PhoneNumber;
 use App\Services\CartPricingService;
 use App\Services\CartService;
 use App\Services\DeliveryService;
@@ -91,7 +92,7 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_email' => ['nullable', 'email', 'max:255'],
-            'customer_phone' => ['required', 'string', 'max:20'],
+            'customer_phone' => ['required', 'string', 'max:20', new PhoneNumber],
             'delivery_type' => ['required', 'in:delivery,pickup'],
             'delivery_address' => ['required_if:delivery_type,delivery', 'nullable', 'string'],
             'delivery_lat' => ['required_if:delivery_type,delivery', 'nullable', 'numeric', 'between:-90,90'],

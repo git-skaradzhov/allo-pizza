@@ -31,7 +31,7 @@
 
             <div>
                 <label for="phone" class="block text-sm font-medium">Телефон</label>
-                <input id="phone" name="phone" type="text" value="{{ old('phone') }}" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="{{ old('phone') }}" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
             </div>
 
             <div>

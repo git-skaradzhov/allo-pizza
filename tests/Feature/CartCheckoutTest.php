@@ -133,6 +133,30 @@ class CartCheckoutTest extends TestCase
         Mail::assertSent(NewOrderAdminNotification::class);
     }
 
+    public function test_checkout_rejects_name_typed_into_phone_field(): void
+    {
+        Mail::fake();
+
+        $product = $this->makeProduct();
+        $variant = $product->variants->first();
+
+        $this->post('/cart/add', [
+            'product_id' => $product->id,
+            'product_variant_id' => $variant->id,
+            'quantity' => 1,
+        ]);
+
+        $this->from('/checkout')->post('/checkout', [
+            'customer_name' => 'Тест',
+            'customer_phone' => 'Тест',
+            'delivery_type' => 'pickup',
+            'payment_method' => 'pay_at_store',
+        ])->assertRedirect('/checkout')->assertSessionHasErrors('customer_phone');
+
+        $this->assertSame(0, Order::query()->count());
+        Mail::assertNothingSent();
+    }
+
     public function test_order_outside_zone_marks_delivery_quote_required(): void
     {
         Mail::fake();

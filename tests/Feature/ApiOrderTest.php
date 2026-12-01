@@ -112,6 +112,18 @@ class ApiOrderTest extends TestCase
         Mail::assertSent(NewOrderAdminNotification::class);
     }
 
+    public function test_api_order_rejects_non_numeric_phone(): void
+    {
+        $this->createOpenStore();
+        $product = $this->createProductWithVariant(15);
+
+        $this->postJson('/api/orders', $this->apiOrderPayload($product, 1, ['customer_phone' => 'Иван Иванов']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('customer_phone');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_api_order_requires_items(): void
     {
         $this->createOpenStore();

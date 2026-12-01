@@ -32,14 +32,14 @@
 
             <div>
                 <label for="customer_name" class="block text-sm font-semibold">Име</label>
-                <input id="customer_name" name="customer_name" type="text" value="{{ old('customer_name', auth()->user()?->name) }}" required class="mt-1 w-full rounded-xl border-stone-300 focus:border-brand-400 focus:ring-brand-400">
+                <input id="customer_name" name="customer_name" type="text" autocomplete="name" value="{{ old('customer_name', auth()->user()?->name) }}" required class="mt-1 w-full rounded-xl border-stone-300 focus:border-brand-400 focus:ring-brand-400">
                 @error('customer_name') <p class="mt-1 text-sm text-brand-600">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="customer_phone" class="block text-sm font-semibold">Телефон</label>
-                    <input id="customer_phone" name="customer_phone" type="text" value="{{ old('customer_phone', auth()->user()?->customer?->phone) }}" required class="mt-1 w-full rounded-xl border-stone-300 focus:border-brand-400 focus:ring-brand-400">
+                    <input id="customer_phone" name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" value="{{ old('customer_phone', auth()->user()?->customer?->phone) }}" required class="mt-1 w-full rounded-xl border-stone-300 focus:border-brand-400 focus:ring-brand-400">
                     @error('customer_phone') <p class="mt-1 text-sm text-brand-600">{{ $message }}</p> @enderror
                 </div>
                 <div>

@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Rules\PhoneNumber;
 use App\Services\ApiOrderPricingService;
 use App\Services\DeliveryService;
 use App\Services\Meta\MetaEventFactory;
@@ -44,7 +45,7 @@ class OrderController extends Controller
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_email' => ['nullable', 'email', 'max:255'],
-            'customer_phone' => ['required', 'string', 'max:20'],
+            'customer_phone' => ['required', 'string', 'max:20', new PhoneNumber],
             'delivery_type' => ['required', 'in:delivery,pickup'],
             'delivery_address' => ['required_if:delivery_type,delivery', 'nullable', 'string'],
             'delivery_lat' => ['required_if:delivery_type,delivery', 'nullable', 'numeric', 'between:-90,90'],

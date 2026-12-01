@@ -80,7 +80,7 @@
                         </div>
                         <div>
                             <label for="phone" class="block text-sm font-semibold">Телефон</label>
-                            <input id="phone" name="phone" type="text" value="{{ old('phone', $customer?->phone) }}" class="mt-1 w-full rounded-xl border-stone-300 focus:border-brand-400 focus:ring-brand-400">
+                            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="{{ old('phone', $customer?->phone) }}" class="mt-1 w-full rounded-xl border-stone-300 focus:border-brand-400 focus:ring-brand-400">
                             @error('phone') <p class="mt-1 text-sm text-brand-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
