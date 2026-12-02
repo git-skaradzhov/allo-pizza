@@ -99,7 +99,9 @@ class ComboGiftPromotionTest extends TestCase
         $this->enableCombo();
         $this->addToCart($this->makePizza(30, 10.00), 2);
 
-        $this->get('/cart')->assertOk()->assertSee('получавате подарък', false)->assertSee('1 л Pepsi');
+        $this->get('/cart')->assertOk()
+            ->assertSee('получавате подарък', false)
+            ->assertSee('Подарък: 1 л Pepsi', false);
         $this->get('/checkout')->assertOk()->assertSee('Подарък: 1 л Pepsi', false);
 
         $order = $this->checkout();

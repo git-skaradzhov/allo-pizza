@@ -157,6 +157,12 @@
                             <span class="font-semibold">−{{ money($promoDiscount) }}</span>
                         </div>
                     @endif
+                    @if ($combo->isActive())
+                        <div class="flex justify-between gap-4 text-amber-800">
+                            <span>🎁 Подарък: {{ $combo->gift }}</span>
+                            <span class="shrink-0 font-semibold">безплатно</span>
+                        </div>
+                    @endif
                     <div class="flex justify-between">
                         <span class="text-stone-500">Доставка</span>
                         <span class="font-semibold">{{ $deliveryPrice > 0 ? money($deliveryPrice) : 'Безплатна' }}</span>
