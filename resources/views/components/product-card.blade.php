@@ -24,13 +24,17 @@
                 </div>
             @endif
 
-            @if ($product->is_spicy || $product->isBundlePromotionEligible() || $product->isDiscounted())
+            @php $comboEligible = $product->isComboGiftEligible(); @endphp
+            @if ($product->is_spicy || $product->isBundlePromotionEligible() || $comboEligible || $product->isDiscounted())
                 <div class="absolute right-2 top-2 z-10 flex max-w-[calc(100%-3rem)] flex-col items-end gap-1">
                     @if ($product->is_spicy)
                         <span class="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-brand-600 shadow-sm ring-1 ring-stone-200 sm:px-2 sm:text-xs">🌶 Люто</span>
                     @endif
                     @if ($product->isBundlePromotionEligible())
                         <x-product-bundle-badge aria-hidden="true" />
+                    @endif
+                    @if ($comboEligible)
+                        <x-combo-gift-badge aria-hidden="true" />
                     @endif
                     @if ($product->isDiscounted())
                         <span class="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-white sm:px-2 sm:text-xs">Промо</span>

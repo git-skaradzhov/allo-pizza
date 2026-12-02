@@ -40,6 +40,12 @@
             <td style="padding:4px 0;text-align:right;">−{{ money($order->discount) }}</td>
         </tr>
     @endif
+    @if ($order->promo_gift)
+        <tr>
+            <td style="padding:4px 0;color:#92400e;">🎁 Подарък ({{ config('promotions.combo_gift.label', 'Комбо меню') }}): <strong>{{ $order->promo_gift }}</strong></td>
+            <td style="padding:4px 0;text-align:right;color:#92400e;">безплатно</td>
+        </tr>
+    @endif
     <tr>
         <td style="padding:4px 0;color:#57534e;">Доставка</td>
         <td style="padding:4px 0;text-align:right;">{{ $order->deliveryFeeLabel() }}</td>

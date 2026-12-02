@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\BannerPosition;
 use App\Models\Banner;
 use App\Models\Page;
+use App\Models\StoreSetting;
 use App\Services\BannerImageProcessor;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -38,14 +39,13 @@ class ComboMenuBannerSeeder extends Seeder
 <ul>
 <li>Важи при поръчка на две пици от 30 см.</li>
 <li>Подаръкът е 1 литър Pepsi.</li>
-<li>Промоцията важи до 30.11.2026 г.</li>
 <li>Не се комбинира с други оферти.</li>
 </ul>
 <p><a href="/menu">Поръчай от менюто</a></p>
 HTML,
                 'featured_image' => 'pages/kombo-menyu.png',
                 'seo_title' => 'Комбо меню – подарък 1 л Pepsi | Allo! Pizza',
-                'seo_description' => 'При поръчка на 2 пици по 30 см получавате подарък 1 л Pepsi. Промоцията важи до 30.11.2026 г. и не се комбинира с други оферти.',
+                'seo_description' => 'При поръчка на 2 пици по 30 см получавате подарък 1 л Pepsi. Не се комбинира с други оферти.',
                 'is_active' => true,
             ]
         );
@@ -61,10 +61,16 @@ HTML,
                 'button_url' => '/pages/kombo-menyu',
                 'is_active' => true,
                 'is_highlighted' => true,
+                'linked_promotion' => Banner::PROMOTION_COMBO_GIFT,
                 'sort_order' => 0,
-                'starts_at' => '2026-11-18 00:00:00',
-                'ends_at' => '2026-11-30 23:59:59',
+                'starts_at' => null,
+                'ends_at' => null,
             ]
         );
+
+        StoreSetting::current()->update([
+            'combo_promotion_enabled' => true,
+            'combo_promotion_gift' => '1 л Pepsi',
+        ]);
     }
 };

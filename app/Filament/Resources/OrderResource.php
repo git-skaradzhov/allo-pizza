@@ -140,6 +140,10 @@ class OrderResource extends Resource
                         Forms\Components\Textarea::make('admin_note')
                             ->label('Админ бележка')
                             ->rows(3),
+                        Forms\Components\TextInput::make('promo_gift')
+                            ->label('🎁 Подарък (Комбо меню)')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
             ]);

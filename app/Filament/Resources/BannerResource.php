@@ -88,6 +88,13 @@ class BannerResource extends Resource
                             ->helperText('Цветна рамка обикаля карето с пулсиращ блясък, за да се набива на очи. Застава най-вляво в лентата.')
                             ->default(false)
                             ->visible(fn (Forms\Get $get): bool => $get('position') === BannerPosition::HomeSmallCards->value),
+                        Forms\Components\Select::make('linked_promotion')
+                            ->label('Свързан с промоция')
+                            ->options(Banner::linkablePromotions())
+                            ->placeholder('— няма —')
+                            ->native(false)
+                            ->helperText(fn (?Banner $record): string => 'Свързаният банер се показва само докато промоцията е включена и в датите си (Настройки на магазина). Датите тук са допълнително ограничение — обикновено ги оставете празни.'
+                                .($record?->linked_promotion && ! $record->isLinkedPromotionRunning() ? ' ⚠ В момента промоцията е изключена — банерът не се показва.' : '')),
                         Forms\Components\TextInput::make('button_text')
                             ->label('Текст на бутона')
                             ->maxLength(255),
@@ -139,6 +146,13 @@ class BannerResource extends Resource
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label('Активен')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('linked_promotion')
+                    ->label('Промоция')
+                    ->formatStateUsing(fn (?string $state, Banner $record): string => (Banner::linkablePromotions()[$state] ?? $state)
+                        .($record->isLinkedPromotionRunning() ? '' : ' (изкл.)'))
+                    ->badge()
+                    ->color(fn (Banner $record): string => $record->isLinkedPromotionRunning() ? 'success' : 'gray')
+                    ->placeholder('—'),
                 Tables\Columns\IconColumn::make('is_highlighted')
                     ->label('Акцент')
                     ->boolean(),

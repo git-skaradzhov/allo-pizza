@@ -136,6 +136,8 @@
                             @php
                                 $variantBundleEligible = app(\App\Services\PizzaBundlePromotionService::class)
                                     ->isVariantEligible($product, $variant);
+                                $variantComboEligible = app(\App\Services\ComboGiftPromotionService::class)
+                                    ->isVariantEligible($product, $variant);
                                 $variantOldPrice = $product->variantOldPrice($variant);
                             @endphp
                             <label class="cursor-pointer">
@@ -150,6 +152,9 @@
                                     <span class="block text-xs font-normal text-stone-400">{{ $variant->size_label }}</span>
                                     @if ($variantBundleEligible)
                                         <x-product-bundle-badge class="mt-1" />
+                                    @endif
+                                    @if ($variantComboEligible)
+                                        <x-combo-gift-badge class="mt-1" />
                                     @endif
                                 </span>
                             </label>

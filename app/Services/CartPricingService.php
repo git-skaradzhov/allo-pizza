@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cart;
 use App\Models\PromoCode;
+use App\Support\ComboGiftPromotionResult;
 use App\Support\PizzaBundlePromotionResult;
 
 class CartPricingService
@@ -11,6 +12,7 @@ class CartPricingService
     public function __construct(
         protected PizzaBundlePromotionService $pizzaBundlePromotionService,
         protected PromoService $promoService,
+        protected ComboGiftPromotionService $comboGiftPromotionService,
     ) {}
 
     /**
@@ -22,6 +24,8 @@ class CartPricingService
      *     totalDiscount: float,
      *     appliedPromo: ?PromoCode,
      *     promoIgnored: bool,
+     *     combo: ComboGiftPromotionResult,
+     *     gift: ?string,
      * }
      */
     public function summarize(Cart $cart): array
@@ -42,6 +46,13 @@ class CartPricingService
             $promoDiscount = $appliedPromo ? $appliedPromo->discountFor($subtotal) : 0.0;
         }
 
+        $combo = $this->comboGiftPromotionService->evaluate($cart)
+            ->withBlockedBy(match (true) {
+                $bundleDiscount > 0 => 'bundle',
+                $appliedPromo !== null => 'promo',
+                default => null,
+            });
+
         return [
             'subtotal' => $subtotal,
             'bundle' => $bundle,
@@ -50,6 +61,8 @@ class CartPricingService
             'totalDiscount' => round($bundleDiscount + $promoDiscount, 2),
             'appliedPromo' => $appliedPromo,
             'promoIgnored' => $promoIgnored,
+            'combo' => $combo,
+            'gift' => $combo->awardedGift(),
         ];
     }
 }

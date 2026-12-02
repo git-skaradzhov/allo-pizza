@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PromoCode;
+use App\Support\ComboGiftPromotionResult;
 use App\Support\PizzaBundlePromotionResult;
 
 class ApiOrderPricingService
@@ -10,6 +11,7 @@ class ApiOrderPricingService
     public function __construct(
         protected PizzaBundlePromotionService $pizzaBundlePromotionService,
         protected PromoService $promoService,
+        protected ComboGiftPromotionService $comboGiftPromotionService,
     ) {}
 
     /**
@@ -31,6 +33,8 @@ class ApiOrderPricingService
      *     appliedPromo: ?PromoCode,
      *     promoIgnored: bool,
      *     promoInvalid: bool,
+     *     combo: ComboGiftPromotionResult,
+     *     gift: ?string,
      * }
      */
     public function summarize(float $subtotal, array $lines, ?string $promoCode = null): array
@@ -56,6 +60,13 @@ class ApiOrderPricingService
             }
         }
 
+        $combo = $this->comboGiftPromotionService->evaluateLines($lines)
+            ->withBlockedBy(match (true) {
+                $bundleDiscount > 0 => 'bundle',
+                $appliedPromo !== null => 'promo',
+                default => null,
+            });
+
         return [
             'subtotal' => $subtotal,
             'bundle' => $bundle,
@@ -65,6 +76,8 @@ class ApiOrderPricingService
             'appliedPromo' => $appliedPromo,
             'promoIgnored' => $promoIgnored,
             'promoInvalid' => $promoInvalid,
+            'combo' => $combo,
+            'gift' => $combo->awardedGift(),
         ];
     }
 }

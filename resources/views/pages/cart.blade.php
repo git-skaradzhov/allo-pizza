@@ -42,6 +42,8 @@
             </div>
         @endif
 
+        <x-combo-gift-notice :combo="$combo" class="mb-6" />
+
         <div class="grid gap-8 lg:grid-cols-3">
             <div class="space-y-4 lg:col-span-2">
                 @foreach ($cart->items as $item)

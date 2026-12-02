@@ -166,6 +166,8 @@
                 </div>
             @endif
 
+            <x-combo-gift-notice :combo="$combo" compact class="mb-4" />
+
             @if ($promoIgnored ?? false)
                 <p class="mb-4 text-sm text-brand-700">Промо кодът не се комбинира с 4+1 промоцията.</p>
             @endif
@@ -202,6 +204,12 @@
                     <div class="flex justify-between text-green-700">
                         <span>Промо код{{ $appliedPromo ? ' ('.$appliedPromo->code.')' : '' }}</span>
                         <span class="font-semibold">−{{ money($promoDiscount) }}</span>
+                    </div>
+                @endif
+                @if ($combo->isActive())
+                    <div class="flex justify-between gap-4 text-amber-800">
+                        <span>🎁 Подарък: {{ $combo->gift }}</span>
+                        <span class="shrink-0 font-semibold">безплатно</span>
                     </div>
                 @endif
                 <div class="flex justify-between">

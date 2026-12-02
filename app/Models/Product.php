@@ -133,6 +133,11 @@ class Product extends Model implements SeoMeta
         return app(\App\Services\PizzaBundlePromotionService::class)->isProductEligible($this);
     }
 
+    public function isComboGiftEligible(): bool
+    {
+        return app(\App\Services\ComboGiftPromotionService::class)->isProductEligible($this);
+    }
+
     public function isDiscounted(): bool
     {
         if ($this->old_price === null) {

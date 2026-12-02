@@ -15,6 +15,8 @@
 
         <h1 class="mb-5 text-3xl font-extrabold tracking-tight">Меню</h1>
 
+        <x-combo-promo-strip class="mb-5" />
+
         @if ($categories->isNotEmpty())
             <nav class="sticky top-[58px] z-30 mb-6 border-b border-stone-200 bg-stone-50/95 py-3 backdrop-blur sm:top-[68px]">
                 <div class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

@@ -130,6 +130,7 @@ class OrderController extends Controller
 
         $appliedPromo = $pricing['appliedPromo'];
         $discount = $pricing['totalDiscount'];
+        $gift = $pricing['gift'];
 
         $order = DB::transaction(function () use (
             $validated,
@@ -142,6 +143,7 @@ class OrderController extends Controller
             $subtotal,
             $discount,
             $appliedPromo,
+            $gift,
             $orderItems,
         ) {
             $order = Order::query()->create([
@@ -159,6 +161,7 @@ class OrderController extends Controller
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'promo_code' => $appliedPromo?->code,
+                'promo_gift' => $gift,
                 'total' => max(0, $subtotal - $discount) + $deliveryPrice,
                 'payment_method' => PaymentMethod::from($validated['payment_method']),
                 'status' => OrderStatus::New,

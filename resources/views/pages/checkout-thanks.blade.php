@@ -134,6 +134,7 @@
                         <span>−{{ money($order->discount) }}</span>
                     </div>
                 @endif
+                <x-order-gift-line :order="$order" />
                 <div class="flex justify-between">
                     <span>Доставка</span>
                     <span>{{ $order->deliveryFeeLabel() }}</span>

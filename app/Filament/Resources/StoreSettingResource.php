@@ -152,6 +152,45 @@ class StoreSettingResource extends Resource
                             ->helperText('За категория Пици важи само размер 30 см. За останалите избрани категории — всички варианти. Празен избор = само категория Пици.')
                             ->columnSpanFull(),
                     ]),
+                Forms\Components\Section::make('Комбо меню (подарък)')
+                    ->description('При поръчка на 2 пици по 30 см клиентът получава подарък. Подаръкът се записва в поръчката и се вижда в алерта, имейла и детайлите. Не се комбинира с 4+1 и промо код.')
+                    ->schema([
+                        Forms\Components\Toggle::make('combo_promotion_enabled')
+                            ->label('Промоцията е активна')
+                            ->default(false)
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('combo_promotion_gift')
+                            ->label('Подарък')
+                            ->placeholder(config('promotions.combo_gift.default_gift'))
+                            ->maxLength(120)
+                            ->columnSpanFull(),
+                        Forms\Components\DateTimePicker::make('combo_promotion_starts_at')
+                            ->label('Начало')
+                            ->seconds(false)
+                            ->helperText('Празно = веднага.'),
+                        Forms\Components\DateTimePicker::make('combo_promotion_ends_at')
+                            ->label('Край')
+                            ->seconds(false)
+                            ->helperText('Празно = без крайна дата.'),
+                        Forms\Components\Placeholder::make('combo_linked_banners')
+                            ->label('Свързани банери')
+                            ->content(function (): string {
+                                $banners = \App\Models\Banner::query()
+                                    ->where('linked_promotion', \App\Models\Banner::PROMOTION_COMBO_GIFT)
+                                    ->orderBy('sort_order')
+                                    ->get();
+
+                                if ($banners->isEmpty()) {
+                                    return 'Няма. Свържете банер от Банери → „Свързан с промоция“.';
+                                }
+
+                                return $banners
+                                    ->map(fn ($banner): string => $banner->title.($banner->is_active ? '' : ' (изключен)'))
+                                    ->implode(', ').' — показват се само докато промоцията е активна.';
+                            })
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2),
                 Forms\Components\Section::make('SEO и аналитика')
                     ->schema([
                         Forms\Components\TextInput::make('seo_title_suffix')

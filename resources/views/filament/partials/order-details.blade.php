@@ -20,6 +20,11 @@
         <p class="mt-1">
             <span class="font-medium">Плащане:</span> {{ $order->payment_method->label() }}
         </p>
+        @if ($order->promo_gift)
+            <p class="mt-2 rounded-md bg-amber-100 p-2 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-100">
+                🎁 Подарък ({{ config('promotions.combo_gift.label', 'Комбо меню') }}): {{ $order->promo_gift }}
+            </p>
+        @endif
         @if ($order->customer_note)
             <p class="mt-2 rounded-md bg-amber-50 p-2 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                 <span class="font-medium">Бележка:</span> {{ $order->customer_note }}

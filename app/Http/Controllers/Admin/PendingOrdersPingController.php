@@ -83,6 +83,7 @@ class PendingOrdersPingController extends Controller
             'subtotal' => money($order->subtotal),
             'discount' => (float) $order->discount > 0 ? money($order->discount) : null,
             'promo_code' => $order->promo_code,
+            'promo_gift' => $order->promo_gift,
             'delivery_fee' => $order->deliveryFeeLabel(),
             'total' => money($order->total),
             'items' => $order->items->map(fn (OrderItem $item): array => [

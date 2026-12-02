@@ -22,6 +22,7 @@ class BannerResource extends JsonResource
             'position_label' => $this->position->label(),
             'is_active' => $this->is_active,
             'is_highlighted' => $this->is_highlighted,
+            'linked_promotion' => $this->linked_promotion,
             'sort_order' => $this->sort_order,
             'starts_at' => $this->starts_at?->toIso8601String(),
             'ends_at' => $this->ends_at?->toIso8601String(),

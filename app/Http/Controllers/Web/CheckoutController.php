@@ -74,6 +74,7 @@ class CheckoutController extends Controller
             'bundle' => $pricing['bundle'],
             'promoIgnored' => $pricing['promoIgnored'],
             'appliedPromo' => $pricing['appliedPromo'],
+            'combo' => $pricing['combo'],
         ]);
     }
 
@@ -122,6 +123,7 @@ class CheckoutController extends Controller
 
         $appliedPromo = $pricing['appliedPromo'];
         $discount = $pricing['totalDiscount'];
+        $gift = $pricing['gift'];
 
         $order = DB::transaction(function () use (
             $validated,
@@ -135,6 +137,7 @@ class CheckoutController extends Controller
             $subtotal,
             $discount,
             $appliedPromo,
+            $gift,
             $paymentMethod,
         ) {
             $order = Order::query()->create([
@@ -152,6 +155,7 @@ class CheckoutController extends Controller
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'promo_code' => $appliedPromo?->code,
+                'promo_gift' => $gift,
                 'total' => max(0, $subtotal - $discount) + $deliveryPrice,
                 'payment_method' => $paymentMethod,
                 'status' => OrderStatus::New,

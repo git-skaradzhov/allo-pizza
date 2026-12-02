@@ -25,6 +25,7 @@ class OrderResource extends JsonResource
             'delivery_fee_label' => $this->deliveryFeeLabel(),
             'subtotal' => (float) $this->subtotal,
             'discount' => (float) $this->discount,
+            'promo_gift' => $this->promo_gift,
             'total' => (float) $this->total,
             'payment_method' => $this->payment_method->value,
             'payment_method_label' => $this->payment_method->label(),

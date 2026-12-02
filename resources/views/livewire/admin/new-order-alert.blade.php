@@ -328,6 +328,9 @@
                             <p class="mt-2"><span class="font-medium">Получаване:</span> <span x-text="orders[0].delivery_type"></span></p>
                             <p class="mt-1" x-show="orders[0].delivery_address"><span class="font-medium">Адрес:</span> <span x-text="orders[0].delivery_address"></span></p>
                             <p class="mt-1"><span class="font-medium">Плащане:</span> <span x-text="orders[0].payment_method"></span></p>
+                            <p class="mt-2 rounded-md bg-amber-100 p-2 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-100" x-show="orders[0].promo_gift">
+                                🎁 Подарък: <span x-text="orders[0].promo_gift"></span>
+                            </p>
                             <p class="mt-2 rounded-md bg-amber-50 p-2 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200" x-show="orders[0].customer_note">
                                 <span class="font-medium">Бележка:</span> <span x-text="orders[0].customer_note"></span>
                             </p>

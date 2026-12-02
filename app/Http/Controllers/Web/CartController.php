@@ -48,6 +48,7 @@ class CartController extends Controller
             'bundle' => $pricing['bundle'],
             'promoIgnored' => $pricing['promoIgnored'],
             'appliedPromo' => $pricing['appliedPromo'],
+            'combo' => $pricing['combo'],
         ]);
     }
 

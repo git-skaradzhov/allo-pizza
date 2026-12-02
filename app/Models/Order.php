@@ -29,6 +29,7 @@ class Order extends Model
         'subtotal',
         'discount',
         'promo_code',
+        'promo_gift',
         'total',
         'payment_method',
         'status',

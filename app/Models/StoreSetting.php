@@ -32,6 +32,10 @@ class StoreSetting extends Model
         'is_store_open',
         'bundle_promotion_enabled',
         'bundle_promotion_category_ids',
+        'combo_promotion_enabled',
+        'combo_promotion_gift',
+        'combo_promotion_starts_at',
+        'combo_promotion_ends_at',
         'closed_message',
         'seo_title_suffix',
         'seo_default_description',
@@ -60,6 +64,9 @@ class StoreSetting extends Model
             'is_store_open' => 'boolean',
             'bundle_promotion_enabled' => 'boolean',
             'bundle_promotion_category_ids' => 'array',
+            'combo_promotion_enabled' => 'boolean',
+            'combo_promotion_starts_at' => 'datetime',
+            'combo_promotion_ends_at' => 'datetime',
         ];
     }
 
@@ -130,6 +137,31 @@ class StoreSetting extends Model
     public function bundlePromotionLabel(): string
     {
         return (string) config('promotions.pizza_bundle.label', '4+1 промо');
+    }
+
+    public function isComboPromotionRunning(): bool
+    {
+        if (! $this->combo_promotion_enabled) {
+            return false;
+        }
+
+        if ($this->combo_promotion_starts_at && $this->combo_promotion_starts_at->isFuture()) {
+            return false;
+        }
+
+        return ! ($this->combo_promotion_ends_at && $this->combo_promotion_ends_at->isPast());
+    }
+
+    public function comboPromotionGift(): string
+    {
+        $gift = trim((string) $this->combo_promotion_gift);
+
+        return $gift !== '' ? $gift : (string) config('promotions.combo_gift.default_gift', '1 л Pepsi');
+    }
+
+    public function comboPromotionLabel(): string
+    {
+        return (string) config('promotions.combo_gift.label', 'Комбо меню');
     }
 
     public function phoneNumbers(): array
