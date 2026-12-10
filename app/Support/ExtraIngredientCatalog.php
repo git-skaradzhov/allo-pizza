@@ -20,6 +20,8 @@ class ExtraIngredientCatalog
             ['name' => 'Пеперони', 'price' => 1.00, 'portion_weight' => '50 гр', 'sort_order' => 8],
             ['name' => 'Еленски бут', 'price' => 1.00, 'portion_weight' => '50 гр', 'sort_order' => 9],
             ['name' => 'Шунка', 'price' => 1.00, 'portion_weight' => '50 гр', 'sort_order' => 10],
+            ['name' => 'Гъби', 'price' => 0.50, 'portion_weight' => '50 гр', 'sort_order' => 11],
+            ['name' => 'Царевица', 'price' => 0.50, 'portion_weight' => '50 гр', 'sort_order' => 12],
         ];
     }
 
