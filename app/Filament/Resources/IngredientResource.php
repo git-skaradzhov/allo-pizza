@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\IngredientResource\Pages;
+use App\Models\Category;
 use App\Models\Ingredient;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -48,7 +49,18 @@ class IngredientResource extends Resource
                             ->default(false),
                         Forms\Components\Toggle::make('is_extra')
                             ->label('Допълнителна')
-                            ->default(false),
+                            ->default(false)
+                            ->live(),
+                        Forms\Components\Select::make('extra_category_ids')
+                            ->label('Добавка само за категории')
+                            ->multiple()
+                            ->options(fn (): array => Category::query()
+                                ->orderBy('name')
+                                ->pluck('name', 'id')
+                                ->all())
+                            ->helperText('Празно = добавката се предлага на всички продукти, които позволяват добавки.')
+                            ->visible(fn (Forms\Get $get): bool => (bool) $get('is_extra'))
+                            ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_active')
                             ->label('Активна')
                             ->default(true),

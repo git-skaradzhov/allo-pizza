@@ -33,6 +33,8 @@ class ProductController extends Controller
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->get()
+                ->filter(fn (Ingredient $ingredient) => $ingredient->isOfferedAsExtraFor($product))
+                ->values()
             : collect();
 
         return view('pages.product', compact('product', 'removableIngredients', 'extraIngredients', 'recipeIngredientIds'));

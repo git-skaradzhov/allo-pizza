@@ -116,6 +116,7 @@ class CartController extends Controller
                     ->where('is_active', true)
                     ->whereIn('id', $extraQuantities->keys())
                     ->get()
+                    ->filter(fn (Ingredient $ingredient) => $ingredient->isOfferedAsExtraFor($product))
                     ->keyBy('id');
 
                 foreach ($extraQuantities as $ingredientId => $quantity) {

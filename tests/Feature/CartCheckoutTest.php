@@ -192,6 +192,51 @@ class CartCheckoutTest extends TestCase
         $this->assertSame('Уточнява се допълнително', $order->deliveryFeeLabel());
     }
 
+    public function test_extra_limited_to_other_categories_is_not_offered(): void
+    {
+        $product = $this->makeProduct();
+        $variant = $product->variants->first();
+        $pizzaCategory = Category::factory()->create(['is_active' => true]);
+
+        $pizzaOnly = Ingredient::query()->updateOrCreate(['name' => 'Царевица'], [
+            'price' => 0.50,
+            'portion_weight' => '50 гр',
+            'is_removable' => false,
+            'is_extra' => true,
+            'extra_category_ids' => [$pizzaCategory->id],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+        $everywhere = Ingredient::query()->create([
+            'name' => 'Пеперони',
+            'price' => 1.00,
+            'is_removable' => false,
+            'is_extra' => true,
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        $this->get(route('product.show', $product->slug))
+            ->assertOk()
+            ->assertSee('Пеперони')
+            ->assertDontSee('Царевица');
+
+        $this->post('/cart/add', [
+            'product_id' => $product->id,
+            'product_variant_id' => $variant->id,
+            'quantity' => 1,
+            'extras' => [$pizzaOnly->id => 1, $everywhere->id => 1],
+        ]);
+
+        $options = collect(\App\Models\CartItem::query()->firstOrFail()->options);
+        $this->assertSame(['Пеперони'], $options->pluck('name')->all());
+
+        $pizza = Product::factory()->create(['category_id' => $pizzaCategory->id, 'is_active' => true]);
+        $this->assertTrue($pizzaOnly->isOfferedAsExtraFor($pizza));
+        $this->assertFalse($pizzaOnly->isOfferedAsExtraFor($product));
+        $this->assertTrue($everywhere->isOfferedAsExtraFor($product));
+    }
+
     public function test_order_includes_extras_in_database(): void
     {
         Mail::fake();

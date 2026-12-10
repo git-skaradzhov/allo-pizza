@@ -16,6 +16,7 @@ class Ingredient extends Model
         'portion_weight',
         'is_removable',
         'is_extra',
+        'extra_category_ids',
         'is_active',
         'sort_order',
     ];
@@ -26,6 +27,7 @@ class Ingredient extends Model
             'price' => 'decimal:2',
             'is_removable' => 'boolean',
             'is_extra' => 'boolean',
+            'extra_category_ids' => 'array',
             'is_active' => 'boolean',
         ];
     }
@@ -34,6 +36,17 @@ class Ingredient extends Model
     {
         return $this->belongsToMany(Product::class, 'product_ingredient')
             ->withPivot('is_default');
+    }
+
+    /**
+     * Whether this extra may be added to the product: an empty category
+     * list means every product that allows extras.
+     */
+    public function isOfferedAsExtraFor(Product $product): bool
+    {
+        $categoryIds = array_map('intval', $this->extra_category_ids ?? []);
+
+        return $categoryIds === [] || in_array((int) $product->category_id, $categoryIds, true);
     }
 
     public function priceForVariant(ProductVariant $variant): float
