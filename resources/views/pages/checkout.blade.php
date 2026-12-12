@@ -116,10 +116,8 @@
                      data-store-logo="{{ asset('images/logo-map.png') }}"
                      data-store-address="{{ $settings->store_address }}"
                      data-inside-price="{{ (float) $deliveryInsidePrice }}"
-                     data-outside-price="{{ (float) $deliveryOutsidePrice }}"
                      data-free-over="{{ $freeDeliveryOver ?? '' }}"
                      data-delivery-radius="{{ (float) ($settings->delivery_radius_km ?? 15) }}"
-                     data-polygon='@json($zonePolygon)'
                      data-old-lat="{{ old('delivery_lat') }}"
                      data-old-lng="{{ old('delivery_lng') }}">
                     <div class="flex h-full items-center justify-center bg-stone-100 px-4 text-center text-sm font-semibold text-stone-500">
@@ -217,7 +215,7 @@
                     <span class="font-semibold" id="summary-delivery" data-delivery="{{ (float) $deliveryPrice }}">{{ $deliveryPrice > 0 ? money($deliveryPrice) : 'Безплатна' }}</span>
                 </div>
                 <p class="text-xs text-stone-600">
-                    {{ money($deliveryInsidePrice) }} в района · извън района — уточнява се допълнително
+                    Доставка в целия град — {{ money($deliveryInsidePrice) }}
                 </p>
                 @if ($settings->free_delivery_over)
                     <p class="text-xs text-stone-600">Безплатна доставка над {{ money($settings->free_delivery_over) }}</p>
@@ -256,14 +254,11 @@
                 const storeLng = parseFloat(mapEl.dataset.storeLng);
                 const storeLogoUrl = mapEl.dataset.storeLogo;
                 const insidePrice = parseFloat(mapEl.dataset.insidePrice || 0);
-                const outsidePrice = parseFloat(mapEl.dataset.outsidePrice || 0);
                 const freeOver = mapEl.dataset.freeOver ? parseFloat(mapEl.dataset.freeOver) : null;
-                const polygon = JSON.parse(mapEl.dataset.polygon || '[]');
                 const deliveryRadiusKm = parseFloat(mapEl.dataset.deliveryRadius || '0');
                 let currentDeliveryFee = insidePrice;
                 let mapInstance = null;
                 let deliveryMarker = null;
-                let zonePolygon = null;
                 let deliveryMode = true;
                 let mapInitialized = false;
 
@@ -299,39 +294,11 @@
                     }, 0);
                 });
 
-                function pointInPolygon(lat, lng, points) {
-                    if (!points || points.length < 3) return false;
-                    let inside = false;
-                    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-                        const yi = parseFloat(points[i].lat);
-                        const xi = parseFloat(points[i].lng);
-                        const yj = parseFloat(points[j].lat);
-                        const xj = parseFloat(points[j].lng);
-                        const intersects = ((yi > lat) !== (yj > lat))
-                            && (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
-                        if (intersects) inside = !inside;
-                    }
-                    return inside;
-                }
-
-                function deliveryFeeForPoint(lat, lng) {
+                function currentDeliveryPrice() {
                     if (freeOver !== null && subtotal >= freeOver) {
-                        if (!lat || !lng || polygon.length < 3 || pointInPolygon(lat, lng, polygon)) {
-                            return 0;
-                        }
-                    }
-                    if (!lat || !lng) return insidePrice;
-                    if (polygon.length >= 3) {
-                        return pointInPolygon(lat, lng, polygon) ? insidePrice : 0;
+                        return 0;
                     }
                     return insidePrice;
-                }
-
-                function deliveryQuoteRequired(lat, lng) {
-                    if (!lat || !lng || polygon.length < 3) {
-                        return false;
-                    }
-                    return !pointInPolygon(lat, lng, polygon);
                 }
 
                 function updateZoneStatus(lat, lng) {
@@ -341,23 +308,11 @@
                     }
 
                     zoneStatus.classList.remove('hidden');
-                    currentDeliveryFee = deliveryFeeForPoint(lat, lng);
-
-                    if (deliveryQuoteRequired(lat, lng)) {
-                        zoneStatus.className = 'mt-2 text-sm text-brand-600';
-                        zoneStatus.textContent = 'Извън района — уточнява се допълнително';
-                        return;
-                    }
+                    currentDeliveryFee = currentDeliveryPrice();
 
                     if (freeOver !== null && subtotal >= freeOver) {
                         zoneStatus.className = 'mt-2 text-sm text-green-700';
                         zoneStatus.textContent = 'Безплатна доставка за тази поръчка.';
-                        return;
-                    }
-
-                    if (polygon.length >= 3) {
-                        zoneStatus.className = 'mt-2 text-sm text-green-700';
-                        zoneStatus.textContent = 'В района за доставка — ' + formatMoney(insidePrice);
                         return;
                     }
 
@@ -402,13 +357,10 @@
 
                     const lat = parseFloat(latField.value);
                     const lng = parseFloat(lngField.value);
-                    const quoteRequired = isDelivery && deliveryQuoteRequired(lat, lng);
-                    const fee = isDelivery ? deliveryFeeForPoint(lat, lng) : 0;
+                    const fee = isDelivery ? currentDeliveryPrice() : 0;
                     currentDeliveryFee = fee;
 
-                    deliveryEl.textContent = quoteRequired
-                        ? 'Уточнява се допълнително'
-                        : (fee > 0 ? formatMoney(fee) : (isDelivery ? 'Безплатна' : '—'));
+                    deliveryEl.textContent = fee > 0 ? formatMoney(fee) : (isDelivery ? 'Безплатна' : '—');
                     totalEl.textContent = formatMoney(Math.max(0, subtotal - discount) + fee);
 
                     if (isDelivery) {
@@ -424,10 +376,6 @@
                     }
 
                     if (isDelivery) {
-                        if (zonePolygon) {
-                            zonePolygon.setMap(mapInstance);
-                        }
-
                         const lat = parseFloat(latField.value);
                         const lng = parseFloat(lngField.value);
                         const hasPoint = !isNaN(lat) && !isNaN(lng);
@@ -437,18 +385,12 @@
                             deliveryMarker.setVisible(hasPoint);
                         }
 
-                        // Не връщай картата към зоната, ако вече има избран адрес.
-                        if (!hasPoint && polygon.length >= 3) {
-                            const bounds = new google.maps.LatLngBounds();
-                            polygon.forEach((point) => bounds.extend({ lat: parseFloat(point.lat), lng: parseFloat(point.lng) }));
-                            bounds.extend({ lat: storeLat, lng: storeLng });
-                            mapInstance.fitBounds(bounds, 40);
+                        // Не връщай картата към пицарията, ако вече има избран адрес.
+                        if (!hasPoint) {
+                            mapInstance.setCenter({ lat: storeLat, lng: storeLng });
+                            mapInstance.setZoom(13);
                         }
                     } else {
-                        if (zonePolygon) {
-                            zonePolygon.setMap(null);
-                        }
-
                         if (deliveryMarker) {
                             deliveryMarker.setVisible(false);
                             deliveryMarker.setDraggable(false);
@@ -541,27 +483,6 @@
                         icon: storeLogoIcon(),
                         zIndex: 1000,
                     });
-
-                    if (polygon.length >= 3) {
-                        zonePolygon = new google.maps.Polygon({
-                            paths: polygon.map((point) => ({ lat: parseFloat(point.lat), lng: parseFloat(point.lng) })),
-                            strokeColor: '#EB1C22',
-                            strokeOpacity: 1,
-                            strokeWeight: 3,
-                            fillColor: '#EB1C22',
-                            fillOpacity: 0.22,
-                            clickable: false,
-                            map: mapInstance,
-                        });
-
-                        const bounds = new google.maps.LatLngBounds();
-                        polygon.forEach((point) => bounds.extend({ lat: parseFloat(point.lat), lng: parseFloat(point.lng) }));
-                        bounds.extend({ lat: storeLat, lng: storeLng });
-                        mapInstance.fitBounds(bounds, 40);
-                    } else {
-                        mapInstance.setCenter({ lat: storeLat, lng: storeLng });
-                        mapInstance.setZoom(13);
-                    }
 
                     deliveryMarker = new google.maps.Marker({
                         map: mapInstance,

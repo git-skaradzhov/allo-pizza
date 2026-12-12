@@ -122,11 +122,8 @@ class OrderController extends Controller
         $this->orderPlacementValidator->assertDeliveryLocation($deliveryType, $deliveryLat, $deliveryLng);
 
         $deliveryPrice = $deliveryType === DeliveryType::Delivery
-            ? $this->deliveryService->deliveryPrice($subtotal, $deliveryLat, $deliveryLng)
+            ? $this->deliveryService->deliveryPrice($subtotal)
             : 0;
-
-        $deliveryQuoteRequired = $deliveryType === DeliveryType::Delivery
-            && $this->deliveryService->requiresDeliveryQuote($deliveryLat, $deliveryLng);
 
         $appliedPromo = $pricing['appliedPromo'];
         $discount = $pricing['totalDiscount'];
@@ -139,7 +136,6 @@ class OrderController extends Controller
             $deliveryLat,
             $deliveryLng,
             $deliveryPrice,
-            $deliveryQuoteRequired,
             $subtotal,
             $discount,
             $appliedPromo,
@@ -157,7 +153,6 @@ class OrderController extends Controller
                 'delivery_lat' => $deliveryLat,
                 'delivery_lng' => $deliveryLng,
                 'delivery_price' => $deliveryPrice,
-                'delivery_quote_required' => $deliveryQuoteRequired,
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'promo_code' => $appliedPromo?->code,

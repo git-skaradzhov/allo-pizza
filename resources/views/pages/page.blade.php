@@ -122,23 +122,17 @@
         </style>
     @endpush
     @php
-        use App\Services\DeliveryService;
         use Illuminate\Support\Facades\Storage;
 
         $featuredImage = ($page->slug !== 'dostavka' && $page->featured_image)
             ? Storage::url($page->featured_image)
             : null;
 
-        $zonePolygon = [];
         $insidePrice = (float) ($storeSetting->delivery_inside_price ?? 2);
-        $outsidePrice = (float) ($storeSetting->delivery_outside_price ?? 3);
+        $deliveryRadiusKm = (float) ($storeSetting->delivery_radius_km ?? 0);
         $storeLat = (float) ($storeSetting->store_lat ?? 43.8407475);
         $storeLng = (float) ($storeSetting->store_lng ?? 25.9549665);
         $googleMapsKey = config('services.google_maps.key');
-
-        if ($page->slug === 'dostavka') {
-            $zonePolygon = app(DeliveryService::class)->zonePolygon();
-        }
     @endphp
     <x-breadcrumbs :items="[
         ['label' => 'Начало', 'url' => route('home')],
@@ -154,23 +148,18 @@
                 data-store-lng="{{ $storeLng }}"
                 data-store-logo="{{ asset('images/logo-map.png') }}"
                 data-inside-price="{{ $insidePrice }}"
-                data-outside-price="{{ $outsidePrice }}"
-                data-polygon='@json($zonePolygon)'
+                data-delivery-radius="{{ $deliveryRadiusKm }}"
             ></div>
 
             <div class="flex flex-wrap gap-3 text-sm">
                 <div class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-soft">
-                    <span class="h-3 w-3 rounded-sm bg-brand-500/30 ring-2 ring-brand-500"></span>
-                    <span><strong>{{ money($insidePrice) }}</strong> в района</span>
-                </div>
-                <div class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-soft">
-                    <span class="h-3 w-3 rounded-sm bg-stone-300 ring-2 ring-stone-400"></span>
-                    <span>Извън района — уточнява се допълнително</span>
+                    <span class="h-3 w-3 rounded-full bg-brand-500"></span>
+                    <span><strong>{{ money($insidePrice) }}</strong> — доставка в целия град</span>
                 </div>
             </div>
 
             <p id="delivery-zone-page-status" class="hidden text-sm text-stone-600"></p>
-            <p class="text-sm text-stone-500">Кликнете на картата, за да проверите дали адресът ви попада в района.</p>
+            <p class="text-sm text-stone-500">Кликнете на картата, за да проверите дали доставяме до вашия адрес.</p>
         </div>
     @elseif ($featuredImage)
         <div class="mb-6 overflow-hidden rounded-[1.5rem] bg-[#f3eadc] shadow-soft sm:rounded-[2rem]">
@@ -207,11 +196,7 @@
             <ul class="not-prose mt-6 space-y-2 text-sm text-stone-700">
                 <li class="flex items-start gap-2">
                     <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-500"></span>
-                    <span><strong>{{ money((float) ($storeSetting->delivery_inside_price ?? 2)) }}</strong> — доставка в района (очертан на картата)</span>
-                </li>
-                <li class="flex items-start gap-2">
-                    <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-stone-400"></span>
-                    <span>Уточнява се допълнително — доставка извън района</span>
+                    <span><strong>{{ money($insidePrice) }}</strong> — доставка в целия град</span>
                 </li>
                 @if ($storeSetting->free_delivery_over)
                     <li class="flex items-start gap-2">
@@ -224,10 +209,6 @@
                     <span>Средно време за доставка: до {{ $storeSetting->average_delivery_time ?? 30 }} мин.</span>
                 </li>
             </ul>
-
-            <p class="not-prose mt-4 text-sm text-stone-500">
-                {{ \App\Support\DeliveryZone::boundaryDescription() }}
-            </p>
         </div>
     @else
         <div class="rich-content prose max-w-none rounded-2xl border border-stone-200 bg-white p-6">
@@ -267,18 +248,13 @@
                     const hasGoogleMapsKey = @json(filled($googleMapsKey));
                     let mapInitialized = false;
 
-                    function pointInPolygon(lat, lng, points) {
-                        let inside = false;
-                        for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-                            const yi = parseFloat(points[i].lat);
-                            const xi = parseFloat(points[i].lng);
-                            const yj = parseFloat(points[j].lat);
-                            const xj = parseFloat(points[j].lng);
-                            const intersects = ((yi > lat) !== (yj > lat))
-                                && (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
-                            if (intersects) inside = !inside;
-                        }
-                        return inside;
+                    function distanceKm(lat1, lng1, lat2, lng2) {
+                        const toRad = (deg) => deg * Math.PI / 180;
+                        const dLat = toRad(lat2 - lat1);
+                        const dLng = toRad(lng2 - lng1);
+                        const a = Math.sin(dLat / 2) ** 2
+                            + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+                        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
                     }
 
                     function formatMoney(amount) {
@@ -318,13 +294,12 @@
                         const storeLng = parseFloat(mapEl.dataset.storeLng);
                         const storeLogoUrl = mapEl.dataset.storeLogo;
                         const insidePrice = parseFloat(mapEl.dataset.insidePrice);
-                        const outsidePrice = parseFloat(mapEl.dataset.outsidePrice);
-                        const polygon = JSON.parse(mapEl.dataset.polygon || '[]');
+                        const deliveryRadiusKm = parseFloat(mapEl.dataset.deliveryRadius || '0');
                         const statusEl = document.getElementById('delivery-zone-page-status');
 
                         const mapInstance = new google.maps.Map(mapEl, {
                             center: { lat: storeLat, lng: storeLng },
-                            zoom: 14,
+                            zoom: 13,
                             mapTypeControl: false,
                             streetViewControl: false,
                             fullscreenControl: true,
@@ -342,42 +317,9 @@
                             zIndex: 1000,
                         });
 
-                        if (polygon.length >= 3) {
-                            new google.maps.Polygon({
-                                paths: polygon.map((point) => ({
-                                    lat: parseFloat(point.lat),
-                                    lng: parseFloat(point.lng),
-                                })),
-                                strokeColor: '#EB1C22',
-                                strokeOpacity: 1,
-                                strokeWeight: 3,
-                                fillColor: '#EB1C22',
-                                fillOpacity: 0.22,
-                                clickable: false,
-                                map: mapInstance,
-                            });
-
-                            const bounds = new google.maps.LatLngBounds();
-                            polygon.forEach((point) => bounds.extend({
-                                lat: parseFloat(point.lat),
-                                lng: parseFloat(point.lng),
-                            }));
-                            bounds.extend({ lat: storeLat, lng: storeLng });
-                            mapInstance.fitBounds(bounds, 48);
-                        }
-
                         function refreshMapLayout() {
                             google.maps.event.trigger(mapInstance, 'resize');
-
-                            if (polygon.length >= 3) {
-                                const bounds = new google.maps.LatLngBounds();
-                                polygon.forEach((point) => bounds.extend({
-                                    lat: parseFloat(point.lat),
-                                    lng: parseFloat(point.lng),
-                                }));
-                                bounds.extend({ lat: storeLat, lng: storeLng });
-                                mapInstance.fitBounds(bounds, 48);
-                            }
+                            mapInstance.setCenter({ lat: storeLat, lng: storeLng });
                         }
 
                         google.maps.event.addListenerOnce(mapInstance, 'idle', refreshMapLayout);
@@ -410,17 +352,12 @@
 
                             statusEl.classList.remove('hidden');
 
-                            if (polygon.length < 3) {
-                                statusEl.className = 'text-sm text-green-700';
-                                statusEl.textContent = 'Доставка — ' + formatMoney(insidePrice);
-                                return;
-                            }
-
-                            const inside = pointInPolygon(lat, lng, polygon);
-                            statusEl.className = 'text-sm ' + (inside ? 'text-green-700' : 'text-brand-600');
-                            statusEl.textContent = inside
-                                ? 'Избраната точка е в района — ' + formatMoney(insidePrice)
-                                : 'Избраната точка е извън района — уточнява се допълнително';
+                            const deliverable = deliveryRadiusKm <= 0
+                                || distanceKm(storeLat, storeLng, lat, lng) <= deliveryRadiusKm;
+                            statusEl.className = 'text-sm ' + (deliverable ? 'text-green-700' : 'text-brand-600');
+                            statusEl.textContent = deliverable
+                                ? 'Доставяме до този адрес — ' + formatMoney(insidePrice)
+                                : 'Адресът е извън зоната за доставка.';
                         }
                     }
 

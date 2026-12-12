@@ -28,55 +28,23 @@ class DeliveryServiceTest extends TestCase
         ], $overrides));
     }
 
-    public function test_point_inside_polygon_is_within_zone(): void
+    public function test_delivery_price_is_flat_for_the_whole_city(): void
     {
         $this->createSettings();
 
         $service = app(DeliveryService::class);
 
-        $this->assertTrue($service->isWithinZone(43.8407468, 25.9536970));
+        $this->assertSame(2.0, $service->deliveryPrice(20));
     }
 
-    public function test_point_outside_polygon_is_not_within_zone(): void
+    public function test_delivery_is_free_over_threshold(): void
     {
         $this->createSettings();
 
         $service = app(DeliveryService::class);
 
-        $this->assertFalse($service->isWithinZone(43.9000, 26.1000));
-    }
-
-    public function test_delivery_price_uses_inside_and_outside_prices(): void
-    {
-        $this->createSettings();
-
-        $service = app(DeliveryService::class);
-
-        $this->assertSame(2.0, $service->deliveryPrice(20, 43.8407468, 25.9536970));
-        $this->assertSame(0.0, $service->deliveryPrice(20, 43.9000, 26.1000));
-        $this->assertTrue($service->requiresDeliveryQuote(43.9000, 26.1000));
-        $this->assertFalse($service->requiresDeliveryQuote(43.8407468, 25.9536970));
-    }
-
-    public function test_free_delivery_over_applies_only_inside_zone(): void
-    {
-        $this->createSettings();
-
-        $service = app(DeliveryService::class);
-
-        $this->assertSame(0.0, $service->deliveryPrice(30, 43.8407468, 25.9536970));
-        $this->assertSame(0.0, $service->deliveryPrice(30, 43.9000, 26.1000));
-        $this->assertTrue($service->requiresDeliveryQuote(43.9000, 26.1000));
-    }
-
-    public function test_default_polygon_is_used_when_database_value_missing(): void
-    {
-        $this->createSettings(['delivery_zone_polygon' => null]);
-
-        $service = app(DeliveryService::class);
-
-        $this->assertNotEmpty($service->zonePolygon());
-        $this->assertTrue($service->isWithinZone(43.8407468, 25.9536970));
+        $this->assertSame(0.0, $service->deliveryPrice(30));
+        $this->assertSame(2.0, $service->deliveryPrice(29.99));
     }
 
     public function test_is_deliverable_respects_delivery_radius(): void

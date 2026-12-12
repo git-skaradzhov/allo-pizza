@@ -157,7 +157,7 @@ class CartCheckoutTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_order_outside_zone_marks_delivery_quote_required(): void
+    public function test_order_outside_old_zone_pays_flat_city_price(): void
     {
         Mail::fake();
 
@@ -186,10 +186,9 @@ class CartCheckoutTest extends TestCase
 
         $order = Order::query()->first();
 
-        $this->assertTrue($order->delivery_quote_required);
-        $this->assertEqualsWithDelta(0.0, (float) $order->delivery_price, 0.001);
-        $this->assertEqualsWithDelta((float) $variant->price, (float) $order->total, 0.001);
-        $this->assertSame('Уточнява се допълнително', $order->deliveryFeeLabel());
+        $this->assertFalse($order->delivery_quote_required);
+        $this->assertEqualsWithDelta(2.0, (float) $order->delivery_price, 0.001);
+        $this->assertEqualsWithDelta((float) $variant->price + 2.0, (float) $order->total, 0.001);
     }
 
     public function test_extra_limited_to_other_categories_is_not_offered(): void

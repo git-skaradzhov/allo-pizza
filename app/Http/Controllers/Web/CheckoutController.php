@@ -64,8 +64,6 @@ class CheckoutController extends Controller
             'isOpen' => $this->storeService->isOpen(),
             'deliveryPrice' => $this->deliveryService->deliveryPrice($pricing['subtotal']),
             'deliveryInsidePrice' => (float) $settings->delivery_inside_price,
-            'deliveryOutsidePrice' => (float) $settings->delivery_outside_price,
-            'zonePolygon' => $this->deliveryService->zonePolygon(),
             'freeDeliveryOver' => $settings->free_delivery_over ? (float) $settings->free_delivery_over : null,
             'googleMapsKey' => config('services.google_maps.key'),
             'discount' => $pricing['totalDiscount'],
@@ -115,11 +113,8 @@ class CheckoutController extends Controller
         $this->orderPlacementValidator->assertDeliveryLocation($deliveryType, $deliveryLat, $deliveryLng);
 
         $deliveryPrice = $deliveryType === DeliveryType::Delivery
-            ? $this->deliveryService->deliveryPrice($subtotal, $deliveryLat, $deliveryLng)
+            ? $this->deliveryService->deliveryPrice($subtotal)
             : 0;
-
-        $deliveryQuoteRequired = $deliveryType === DeliveryType::Delivery
-            && $this->deliveryService->requiresDeliveryQuote($deliveryLat, $deliveryLng);
 
         $appliedPromo = $pricing['appliedPromo'];
         $discount = $pricing['totalDiscount'];
@@ -133,7 +128,6 @@ class CheckoutController extends Controller
             $deliveryLat,
             $deliveryLng,
             $deliveryPrice,
-            $deliveryQuoteRequired,
             $subtotal,
             $discount,
             $appliedPromo,
@@ -151,7 +145,6 @@ class CheckoutController extends Controller
                 'delivery_lat' => $deliveryLat,
                 'delivery_lng' => $deliveryLng,
                 'delivery_price' => $deliveryPrice,
-                'delivery_quote_required' => $deliveryQuoteRequired,
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'promo_code' => $appliedPromo?->code,

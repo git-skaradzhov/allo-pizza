@@ -22,9 +22,4 @@ class DeliveryZone
             ['lat' => 43.843408, 'lng' => 25.950315],
         ];
     }
-
-    public static function boundaryDescription(): string
-    {
-        return 'Районът между: ул. „Николаевска“, бул. „Цар Освободител“, ЖП гарата и бул. „Ген. Скобелев“.';
-    }
 }
