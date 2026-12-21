@@ -9,7 +9,7 @@
         data-daily-pizza-open
         draggable="false"
         style="width: 200px; max-width: 200px; height: 260px;"
-        class="group relative flex shrink-0 snap-start flex-col overflow-hidden rounded-[1.35rem] bg-stone-950 p-4 text-left shadow-soft ring-2 ring-brand-500 transition hover:-translate-y-0.5 hover:shadow-card sm:rounded-[1.65rem]"
+        class="group relative flex shrink-0 snap-start flex-col overflow-hidden rounded-[1.35rem] bg-stone-950 p-4 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-card sm:rounded-[1.65rem]"
         aria-haspopup="dialog"
         aria-controls="daily-pizza-dialog">
     @if ($imageUrl)
