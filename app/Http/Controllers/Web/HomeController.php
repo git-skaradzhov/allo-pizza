@@ -6,9 +6,9 @@ use App\Enums\BannerPosition;
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Category;
+use App\Models\DailyPizza;
 use App\Models\LunchMenu;
 use App\Models\Page;
-use App\Models\Product;
 use App\Services\StoreService;
 use Illuminate\View\View;
 
@@ -45,7 +45,7 @@ class HomeController extends Controller
                 ->orderBy('sort_order')
                 ->get(),
             'promoBanners' => Banner::query()->active()->where('position', BannerPosition::PromoSection)->orderBy('sort_order')->get(),
-            'featuredProducts' => Product::query()->where('is_active', true)->where('is_featured', true)->with('variants')->inRandomOrder()->limit(6)->get(),
+            'dailyPizza' => DailyPizza::forToday(),
             'categories' => Category::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'menuCategories' => $menuCategories,
             'lunchMenu' => LunchMenu::query()
